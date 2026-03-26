@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SalonFlow</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+/* ══════════════════════════════════════
+   DESIGN TOKENS
+══════════════════════════════════════ */
+:root {
+  --bg:           #F8FAFC;
+  --white:        #FFFFFF;
+  --primary:      #10B981;
+  --primary-h:    #0DA874;
+  --primary-dim:  #D1FAE5;
+  --primary-text: #065F46;
+  --danger:       #EF4444;
+  --danger-dim:   #FEE2E2;
+  --danger-text:  #991B1B;
+  --warn:         #F59E0B;
+  --warn-dim:     #FEF3C7;
+  --warn-text:    #92400E;
+  --text:         #111827;
+  --text-2:       #374151;
+  --text-3:       #6B7280;
+  --text-4:       #9CA3AF;
+  --border:       #E5E7EB;
+  --border-light: #F3F4F6;
+  --sidebar-w:    256px;
+  --shadow-xs:    0 1px 2px rgba(0,0,0,.05);
+  --shadow-sm:    0 1px 3px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:    0 4px 16px rgba(0,0,0,.07), 0 1px 3px rgba(0,0,0,.04);
+  --r:            14px;
+  --r-sm:         10px;
+  --r-xs:         8px;
+}
+
+/* ══════════════════════════════════════
+   RESET
+══════════════════════════════════════ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html { scroll-behavior:smooth; }
+body {
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ══════════════════════════════════════
+   LAYOUT
+══════════════════════════════════════ */
+.app { display:flex; min-height:100vh; }
+
+/* ══════════════════════════════════════
+   SIDEBAR (desktop)
+══════════════════════════════════════ */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--white);
+  border-right: 1px solid var(--border);
+  position: fixed;
+  top:0; left:0; bottom:0;
+  display: flex;
+  flex-direction: column;
+  z-index: 40;
+  box-shadow: var(--shadow-sm);
+}
+
+.sb-logo {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.sb-logo-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.3px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sb-logo-name .logo-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-dim);
+}
+
+.sb-logo-sub {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-4);
+  letter-spacing: 0.3px;
+  margin-top: 4px;
+}
+
+.sb-nav { padding: 12px 12px 0; flex: 1; }
+
+.sb-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-3);
+  transition: background .15s, color .15s;
+  margin-bottom: 2px;
+  user-select: none;
+  position: relative;
+}
+
+.sb-item:hover { background: var(--bg); color: var(--text-2); }
+
+.sb-item.active {
+  background: var(--primary-dim);
+  color: var(--primary-text);
+  font-weight: 600;
+}
+
+.sb-icon {
+  width: 34px; height: 34px;
+  border-radius: 9px;
+  background: var(--border-light);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: background .15s;
+}
+
+.sb-icon svg { width:17px; height:17px; }
+
+.sb-item.active .sb-icon {
+  background: #fff;
+  box-shadow: var(--shadow-xs);
+}
+
+.sb-badge {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 20px;
+  background: var(--danger);
+  color: #fff;
+  min-width: 20px;
+  text-align: center;
+  line-height: 1.4;
+}
+.sb-badge.hidden { display: none; }
+.sb-badge.warn { background: var(--warn); color: #fff; }
+
+.sb-footer {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border-light);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-4);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.status-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+  flex-shrink: 0;
+}
+
+/* ══════════════════════════════════════
+   MAIN
+══════════════════════════════════════ */
+.main {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  min-height: 100vh;
+  padding: 36px 36px 60px;
+  max-width: calc(900px + var(--sidebar-w));
+}
+
+/* ══════════════════════════════════════
+   PAGE HEADER
+══════════════════════════════════════ */
+.page-head {
+  margin-bottom: 28px;
+}
+
+.page-head-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.4px;
+  line-height: 1.1;
+}
+
+.page-head-sub {
+  font-size: 13.5px;
+  color: var(--text-3);
+  margin-top: 5px;
+  font-weight: 400;
+}
+
+/* ══════════════════════════════════════
+   KPI ROW
+══════════════════════════════════════ */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.kpi-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 22px 20px 18px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kpi-icon-wrap {
+  width: 36px; height: 36px;
+  border-radius: var(--r-xs);
+  display: flex; align-items: center; justify-content: center;
+}
+
+.kpi-icon-wrap svg { width:18px; height:18px; }
+.kpi-icon-wrap.green { background: var(--primary-dim); color: var(--primary); }
+.kpi-icon-wrap.red   { background: var(--danger-dim);  color: var(--danger);  }
+.kpi-icon-wrap.amber { background: var(--warn-dim);    color: var(--warn);    }
+
+.kpi-trend {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 20px;
+}
+.kpi-trend.green { background: var(--primary-dim); color: var(--primary-text); }
+.kpi-trend.red   { background: var(--danger-dim);  color: var(--danger-text);  }
+.kpi-trend.amber { background: var(--warn-dim);    color: var(--warn-text);    }
+
+.kpi-value {
+  font-size: 38px;
+  font-weight: 700;
+  letter-spacing: -1.5px;
+  color: var(--text);
+  line-height: 1;
+}
+
+.kpi-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+/* ══════════════════════════════════════
+   ALERT / HERO CARD
+══════════════════════════════════════ */
+.hero-card {
+  background: var(--primary);
+  border-radius: var(--r);
+  padding: 20px 22px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(16,185,129,.2);
+  transition: box-shadow .18s, transform .18s;
+  border: none;
+  width: 100%;
+  font-family: 'Inter', sans-serif;
+  text-align: left;
+}
+.hero-card:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(16,185,129,.26); }
+.hero-card:active { transform: scale(.98); }
+.hero-card-text {}
+.hero-card-label { font-size: 11px; font-weight: 600; color: rgba(255,255,255,.7); letter-spacing: .8px; text-transform: uppercase; margin-bottom: 5px; }
+.hero-card-title { font-size: 16px; font-weight: 700; color: #fff; letter-spacing: -.2px; }
+.hero-card-icon {
+  width: 48px; height: 48px;
+  background: rgba(255,255,255,.15);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.hero-card-icon svg { width:22px; height:22px; color:#fff; }
+
+/* ══════════════════════════════════════
+   CARD
+══════════════════════════════════════ */
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px 16px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.card-head-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -.1px;
+}
+
+/* ══════════════════════════════════════
+   TAGS
+══════════════════════════════════════ */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 20px;
+  letter-spacing: .1px;
+}
+.tag.green  { background: var(--primary-dim); color: var(--primary-text); }
+.tag.red    { background: var(--danger-dim);  color: var(--danger-text);  }
+.tag.amber  { background: var(--warn-dim);    color: var(--warn-text);    }
+.tag.gray   { background: var(--border-light); color: var(--text-3);     }
+
+/* ══════════════════════════════════════
+   ROWS
+══════════════════════════════════════ */
+.row {
+  display: flex;
+  align-items: center;
+  padding: 14px 20px;
+  gap: 14px;
+  border-bottom: 1px solid var(--border-light);
+  transition: background .12s;
+}
+.row:last-child { border-bottom: none; }
+.row:hover { background: #FAFBFC; }
+
+.ava {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  letter-spacing: .3px;
+}
+.ava.green { background: var(--primary-dim); color: var(--primary-text); }
+.ava.amber { background: var(--warn-dim);    color: var(--warn-text);    }
+.ava.red   { background: var(--danger-dim);  color: var(--danger-text);  }
+
+.row-body { flex:1; min-width:0; }
+.row-name { font-size: 14.5px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-meta { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+
+.row-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+/* ══════════════════════════════════════
+   BUTTONS
+══════════════════════════════════════ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  border: none; font-family: 'Inter', sans-serif; cursor: pointer;
+  transition: all .15s; user-select: none; white-space: nowrap; font-weight: 600;
+}
+.btn:active { transform: scale(.96); }
+
+.btn-primary {
+  background: var(--primary); color: #fff;
+  font-size: 15px; padding: 15px 24px;
+  border-radius: var(--r-sm); width: 100%;
+}
+.btn-primary:hover { background: var(--primary-h); box-shadow: 0 4px 16px rgba(16,185,129,.25); }
+
+.btn-wa {
+  background: #DCFCE7; color: #166534;
+  border: 1px solid #BBF7D0;
+  font-size: 13px; padding: 9px 14px;
+  border-radius: var(--r-xs);
+}
+.btn-wa:hover { background: #BBF7D0; }
+
+.btn-ns {
+  background: var(--danger-dim); color: var(--danger);
+  border: 1px solid #FECACA;
+  font-size: 12px; padding: 9px 12px;
+  border-radius: var(--r-xs);
+}
+.btn-ns:hover { background: #FECACA; }
+
+/* ══════════════════════════════════════
+   FORM
+══════════════════════════════════════ */
+.form-wrap { padding: 24px; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.fg { display: flex; flex-direction: column; gap: 7px; }
+.fg.span2 { grid-column: 1/-1; }
+
+.fg label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+  letter-spacing: .4px;
+  text-transform: uppercase;
+}
+
+.fg input, .fg select {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-xs);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  padding: 13px 15px;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  -webkit-appearance: none;
+}
+.fg input:focus, .fg select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-dim);
+  background: var(--white);
+}
+.fg input::placeholder { color: var(--text-4); }
+.fg select { cursor: pointer; }
+.fg select option { background: var(--white); }
+
+.form-action { margin-top: 24px; }
+
+/* ══════════════════════════════════════
+   ALERT BANNER
+══════════════════════════════════════ */
+.banner {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 18px; border-radius: var(--r-sm);
+  margin-bottom: 20px; font-size: 13.5px; line-height: 1.5; font-weight: 400;
+  border: 1px solid;
+}
+.banner.red   { background: var(--danger-dim); border-color: #FECACA; color: var(--danger-text); }
+.banner-icon  { font-size: 17px; flex-shrink: 0; margin-top: 1px; }
+
+/* ══════════════════════════════════════
+   FILTER PILLS
+══════════════════════════════════════ */
+.pills { display:flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+
+.pill-btn {
+  padding: 7px 16px; border-radius: 20px;
+  font-size: 13px; font-weight: 500;
+  cursor: pointer; border: 1.5px solid var(--border);
+  background: var(--white); color: var(--text-3);
+  font-family: 'Inter', sans-serif; transition: all .15s;
+}
+.pill-btn:hover { border-color: var(--primary); color: var(--primary); }
+.pill-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+
+/* ══════════════════════════════════════
+   NS DOTS
+══════════════════════════════════════ */
+.ns-dots { display:flex; gap:4px; margin-top: 5px; }
+.ns-dot  { width:7px; height:7px; border-radius:50%; background: var(--danger); }
+
+/* ══════════════════════════════════════
+   GRID 2-COL
+══════════════════════════════════════ */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+/* ══════════════════════════════════════
+   EMPTY
+══════════════════════════════════════ */
+.empty { display:flex; flex-direction:column; align-items:center; padding: 52px 24px; }
+.empty-icon { margin-bottom: 14px; }
+.empty-icon svg { width: 36px; height: 36px; color: var(--text-4); }
+.empty-title { font-size: 15px; font-weight: 600; color: var(--text-2); margin-bottom: 6px; }
+.empty-sub   { font-size: 13px; color: var(--text-3); text-align:center; line-height:1.6; }
+
+/* ══════════════════════════════════════
+   PAGE visibility
+══════════════════════════════════════ */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ══════════════════════════════════════
+   BOTTOM NAV (mobile only)
+══════════════════════════════════════ */
+.bottom-nav {
+  display: none;
+  position: fixed; bottom:0; left:0; right:0;
+  background: var(--white);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -4px 16px rgba(0,0,0,.06);
+  z-index: 50;
+  padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+}
+
+.bn-inner { display:flex; }
+
+.bn-item {
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+  padding: 6px 4px; cursor:pointer; border:none; background:transparent;
+  font-family:'Inter',sans-serif; position:relative;
+}
+.bn-item svg { width:22px; height:22px; color: var(--text-4); transition: color .15s; }
+.bn-label { font-size:10px; font-weight:500; color: var(--text-4); transition: color .15s; }
+.bn-item.active svg { color: var(--primary); }
+.bn-item.active .bn-label { color: var(--primary); font-weight:700; }
+.bn-dot {
+  position:absolute; top:4px; right: calc(50% - 18px);
+  width:8px; height:8px; border-radius:50%;
+  background: var(--danger); border:2px solid var(--white);
+  display:none;
+}
+
+/* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+.toast {
+  position:fixed; bottom:28px; right:28px;
+  background: var(--text); color: var(--white);
+  font-size: 13.5px; font-weight:500;
+  padding: 13px 20px; border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  opacity:0; transform: translateY(12px);
+  transition: all .26s cubic-bezier(.34,1.56,.64,1);
+  z-index: 999; pointer-events:none;
+  max-width: 300px;
+}
+.toast.show { opacity:1; transform:translateY(0); }
+
+/* ══════════════════════════════════════
+   ANIMATIONS
+══════════════════════════════════════ */
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(10px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.fu { animation: fadeUp .24s ease both; }
+.fu-1 { animation: fadeUp .24s .06s ease both; }
+.fu-2 { animation: fadeUp .24s .12s ease both; }
+.fu-3 { animation: fadeUp .24s .18s ease both; }
+.fu-4 { animation: fadeUp .24s .22s ease both; }
+
+/* ══════════════════════════════════════
+   RESPONSIVE — MOBILE
+══════════════════════════════════════ */
+@media (max-width: 640px) {
+  .sidebar    { display: none; }
+  .bottom-nav { display: block; }
+  .main {
+    margin-left: 0;
+    padding: 20px 16px 90px;
+    max-width: 100%;
+  }
+  .kpi-row      { grid-template-columns: 1fr 1fr; gap:10px; }
+  .kpi-row .kpi-card:last-child { grid-column: 1/-1; }
+  .form-grid    { grid-template-columns: 1fr; }
+  .two-col      { grid-template-columns: 1fr; }
+  .toast        { bottom:90px; right:16px; left:16px; text-align:center; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<!-- ════════════════════════════════
+     SIDEBAR
+════════════════════════════════ -->
+<aside class="sidebar">
+
+  <div class="sb-logo">
+    <div class="sb-logo-name">
+      <span class="logo-dot"></span>
+      SalonFlow
+    </div>
+    <div class="sb-logo-sub">Gestione clienti</div>
+  </div>
+
+  <nav class="sb-nav">
+
+    <div class="sb-item active" id="sb-home" onclick="goPage('home',this)">
+      <div class="sb-icon">
+        <!-- Home -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+      </div>
+      Dashboard
+    </div>
+
+    <div class="sb-item" id="sb-add" onclick="goPage('add',this)">
+      <div class="sb-icon">
+        <!-- Plus circle -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      </div>
+      Nuovo cliente
+    </div>
+
+    <div class="sb-item" id="sb-recupero" onclick="goPage('recupero',this)">
+      <div class="sb-icon">
+        <!-- Refresh / recupero -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+      </div>
+      Da recuperare
+      <span class="sb-badge hidden" id="sb-b-rec">0</span>
+    </div>
+
+    <div class="sb-item" id="sb-noshow" onclick="goPage('noshow',this)">
+      <div class="sb-icon">
+        <!-- X circle -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      </div>
+      No-Show
+      <span class="sb-badge warn hidden" id="sb-b-ns">0</span>
+    </div>
+
+    <div class="sb-item" id="sb-clienti" onclick="goPage('clienti',this)">
+      <div class="sb-icon">
+        <!-- Users -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      </div>
+      Tutti i clienti
+    </div>
+
+  </nav>
+
+  <div class="sb-footer">
+    <span class="status-dot"></span>
+    Sistema attivo
+  </div>
+
+</aside>
+
+<!-- ════════════════════════════════
+     MAIN CONTENT
+════════════════════════════════ -->
+<main class="main">
+
+  <!-- ── DASHBOARD ── -->
+  <div class="page active" id="page-home">
+
+    <div class="page-head fu">
+      <div class="page-head-title">Dashboard</div>
+      <div class="page-head-sub">Panoramica del tuo salone</div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi-card fu-1">
+        <div class="kpi-top">
+          <div class="kpi-icon-wrap green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+          </div>
+          <span class="kpi-trend green" id="kpi-attivi-tag">Attivi</span>
+        </div>
+        <div class="kpi-value" id="kpi-attivi">0</div>
+        <div class="kpi-label">Clienti attivi</div>
+      </div>
+
+      <div class="kpi-card fu-2">
+        <div class="kpi-top">
+          <div class="kpi-icon-wrap red">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+          </div>
+          <span class="kpi-trend red">Da ricontattare</span>
+        </div>
+        <div class="kpi-value" id="kpi-inattivi">0</div>
+        <div class="kpi-label">Da recuperare</div>
+      </div>
+
+      <div class="kpi-card fu-3">
+        <div class="kpi-top">
+          <div class="kpi-icon-wrap amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+          </div>
+          <span class="kpi-trend amber">Questo mese</span>
+        </div>
+        <div class="kpi-value" id="kpi-noshow">0</div>
+        <div class="kpi-label">No-show</div>
+      </div>
+    </div>
+
+    <!-- Hero recupero card -->
+    <button class="hero-card fu-4" id="hero-rec" onclick="goPage('recupero',null)" style="display:none">
+      <div class="hero-card-text">
+        <div class="hero-card-label">Azione consigliata</div>
+        <div class="hero-card-title" id="hero-txt">Clienti da recuperare</div>
+      </div>
+      <div class="hero-card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+      </div>
+    </button>
+
+    <div class="two-col fu-4">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-head-title">Ultimi clienti</span>
+          <span class="tag gray" id="tag-tot">0 totali</span>
+        </div>
+        <div id="dash-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-head-title">No-show frequenti</span>
+          <span class="tag amber" id="tag-ns-d">questo mese</span>
+        </div>
+        <div id="dash-ns"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── NUOVO CLIENTE ── -->
+  <div class="page" id="page-add">
+    <div class="page-head fu">
+      <div class="page-head-title">Nuovo cliente</div>
+      <div class="page-head-sub">Compila i dati e salva nel tuo archivio</div>
+    </div>
+
+    <div class="card fu-1" style="max-width:620px">
+      <div class="form-wrap">
+        <div class="form-grid">
+          <div class="fg">
+            <label>Nome e cognome</label>
+            <input type="text" id="inp-nome" placeholder="Es. Maria Rossi" autocomplete="name">
+          </div>
+          <div class="fg">
+            <label>Telefono WhatsApp</label>
+            <input type="tel" id="inp-tel" placeholder="Es. 3391234567" inputmode="tel">
+          </div>
+          <div class="fg">
+            <label>Data ultima visita</label>
+            <input type="date" id="inp-data">
+          </div>
+          <div class="fg">
+            <label>Servizio effettuato</label>
+            <select id="inp-servizio">
+              <option value="">Seleziona…</option>
+              <option>Taglio capelli</option>
+              <option>Colorazione</option>
+              <option>Piega</option>
+              <option>Taglio + Piega</option>
+              <option>Shatush / Balayage</option>
+              <option>Trattamento</option>
+              <option>Permanente</option>
+              <option>Manicure</option>
+              <option>Pedicure</option>
+              <option>Ceretta</option>
+              <option>Altro</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-action">
+          <button class="btn btn-primary" onclick="aggiungiCliente()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Salva cliente
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── DA RECUPERARE ── -->
+  <div class="page" id="page-recupero">
+    <div class="page-head fu">
+      <div class="page-head-title">Da recuperare</div>
+      <div class="page-head-sub">Clienti che non tornano da oltre 60 giorni</div>
+    </div>
+
+    <div id="banner-rec" class="banner red fu-1" style="display:none">
+      <span class="banner-icon">⚠️</span>
+      <span><strong id="banner-n">0</strong> clienti non tornano da oltre 60 giorni — scrivile su WhatsApp!</span>
+    </div>
+
+    <div class="card fu-2">
+      <div class="card-head">
+        <span class="card-head-title">Lista recupero</span>
+        <span class="tag red" id="b-rec">0 clienti</span>
+      </div>
+      <div id="body-rec"></div>
+    </div>
+  </div>
+
+  <!-- ── NO SHOW ── -->
+  <div class="page" id="page-noshow">
+    <div class="page-head fu">
+      <div class="page-head-title">No-Show</div>
+      <div class="page-head-sub">Registro delle assenze agli appuntamenti</div>
+    </div>
+
+    <div class="card fu-1" style="max-width:640px">
+      <div class="card-head">
+        <span class="card-head-title">Storico assenze</span>
+        <span class="tag amber" id="b-ns">0 questo mese</span>
+      </div>
+      <div id="body-ns"></div>
+    </div>
+  </div>
+
+  <!-- ── TUTTI I CLIENTI ── -->
+  <div class="page" id="page-clienti">
+    <div class="page-head fu">
+      <div class="page-head-title">Tutti i clienti</div>
+      <div class="page-head-sub">Archivio completo</div>
+    </div>
+
+    <div class="pills fu-1">
+      <button class="pill-btn active" onclick="filterC('tutti',this)">Tutti</button>
+      <button class="pill-btn" onclick="filterC('attivi',this)">Attivi</button>
+      <button class="pill-btn" onclick="filterC('inattivi',this)">Inattivi</button>
+    </div>
+
+    <div class="card fu-2">
+      <div class="card-head">
+        <span class="card-head-title" id="tit-c">Tutti</span>
+        <span class="tag gray" id="b-c">0 clienti</span>
+      </div>
+      <div id="body-c"></div>
+    </div>
+  </div>
+
+</main><!-- /main -->
+
+</div><!-- /app -->
+
+<!-- ════════════════════════════════
+     BOTTOM NAV (mobile)
+════════════════════════════════ -->
+<nav class="bottom-nav">
+  <div class="bn-inner">
+
+    <button class="bn-item active" id="bn-home" onclick="goPage('home',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+      <span class="bn-label">Home</span>
+    </button>
+
+    <button class="bn-item" id="bn-add" onclick="goPage('add',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      <span class="bn-label">Aggiungi</span>
+    </button>
+
+    <button class="bn-item" id="bn-recupero" onclick="goPage('recupero',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+      <span class="bn-label">Recupero</span>
+      <span class="bn-dot" id="bn-dot-rec"></span>
+    </button>
+
+    <button class="bn-item" id="bn-noshow" onclick="goPage('noshow',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      <span class="bn-label">No-show</span>
+      <span class="bn-dot" id="bn-dot-ns"></span>
+    </button>
+
+    <button class="bn-item" id="bn-clienti" onclick="goPage('clienti',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      <span class="bn-label">Clienti</span>
+    </button>
+
+  </div>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ════════════════════════════════
+     SCRIPT
+════════════════════════════════ -->
+<script>
+
+/* ─── STORAGE ─── */
+let clienti = JSON.parse(localStorage.getItem('sf4_c') || '[]');
+let nsLog   = JSON.parse(localStorage.getItem('sf4_ns') || '[]');
+const save  = () => {
+  localStorage.setItem('sf4_c',  JSON.stringify(clienti));
+  localStorage.setItem('sf4_ns', JSON.stringify(nsLog));
+};
+
+/* ─── UTILS ─── */
+const oggi     = () => new Date().toISOString().split('T')[0];
+const diff     = d  => Math.floor((Date.now() - new Date(d)) / 86400000);
+const fmt      = d  => d ? new Date(d).toLocaleDateString('it-IT',{day:'2-digit',month:'short'}) : '—';
+const initials = n  => n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const primo    = n  => n.split(' ')[0];
+const avaCls   = d  => d >= 90 ? 'red' : d >= 60 ? 'amber' : 'green';
+const tagCls   = d  => d >= 60 ? 'red' : 'green';
+const tagTxt   = d  => d >= 60 ? d+'g fa' : 'Attiva';
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ─── NAVIGATION ─── */
+function goPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+
+  // Sidebar
+  document.querySelectorAll('.sb-item').forEach(s => s.classList.remove('active'));
+  const sbEl = document.getElementById('sb-'+id);
+  if (sbEl) sbEl.classList.add('active');
+
+  // Bottom nav
+  document.querySelectorAll('.bn-item').forEach(b => b.classList.remove('active'));
+  const bnEl = document.getElementById('bn-'+id);
+  if (bnEl) bnEl.classList.add('active');
+
+  renderAll();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ─── ADD CLIENT ─── */
+function aggiungiCliente() {
+  const nome     = document.getElementById('inp-nome').value.trim();
+  const tel      = document.getElementById('inp-tel').value.trim();
+  const data     = document.getElementById('inp-data').value;
+  const servizio = document.getElementById('inp-servizio').value;
+  if (!nome||!tel||!data||!servizio) { showToast('⚠️  Compila tutti i campi'); return; }
+
+  clienti.unshift({id:Date.now(), nome, tel, data, servizio});
+  save(); renderAll();
+  showToast('✓  '+primo(nome)+' aggiunta con successo');
+  ['inp-nome','inp-tel','inp-data','inp-servizio'].forEach(i => document.getElementById(i).value='');
+  goPage('home', null);
+}
+
+/* ─── NO-SHOW ─── */
+function registraNoShow(id) {
+  const c = clienti.find(x => x.id === id);
+  if (!c) return;
+  nsLog.push({nome: c.nome, data: oggi()});
+  save(); renderAll();
+  showToast('✗  No-show: '+primo(c.nome));
+}
+
+/* ─── WHATSAPP ─── */
+function wa(nome, tel) {
+  const n   = tel.replace(/\D/g,'');
+  const num = n.startsWith('39') ? n : '39'+n;
+  const msg = encodeURIComponent(`Ciao ${primo(nome)} 😊\nÈ un po' che non ti vediamo in salone!\nSe vuoi ti teniamo un posto questa settimana ✨`);
+  window.open(`https://wa.me/${num}?text=${msg}`, '_blank');
+}
+
+/* ─── COMPUTED ─── */
+const getInattivi = () =>
+  clienti.filter(c => diff(c.data) >= 60).sort((a,b) => diff(b.data)-diff(a.data));
+
+function noShowMese() {
+  const now = new Date();
+  return nsLog.filter(n => {
+    const d = new Date(n.data);
+    return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear();
+  }).length;
+}
+
+function buildNsMap() {
+  const m = {};
+  nsLog.forEach(n => {
+    if (!m[n.nome]) m[n.nome] = {count:0, ultimo:n.data};
+    m[n.nome].count++;
+    if (n.data > m[n.nome].ultimo) m[n.nome].ultimo = n.data;
+  });
+  return m;
+}
+
+/* ─── EMPTY HTML ─── */
+function emptyHtml(ico, title, sub='') {
+  return `<div class="empty">
+    <div class="empty-icon">${ico}</div>
+    <div class="empty-title">${title}</div>
+    ${sub ? `<div class="empty-sub">${sub}</div>` : ''}
+  </div>`;
+}
+
+const checkIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+const scissorsIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>`;
+const userIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+const thumbIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3z"/><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>`;
+
+/* ─── RENDER DASHBOARD ─── */
+function renderDashboard() {
+  const attivi   = clienti.filter(c => diff(c.data) < 60).length;
+  const inattivi = getInattivi().length;
+  const ns       = noShowMese();
+
+  document.getElementById('kpi-attivi').textContent   = attivi;
+  document.getElementById('kpi-inattivi').textContent = inattivi;
+  document.getElementById('kpi-noshow').textContent   = ns;
+  document.getElementById('tag-tot').textContent      = clienti.length+' totali';
+  document.getElementById('tag-ns-d').textContent     = ns+' mese';
+
+  // Badges sidebar
+  const sbRec = document.getElementById('sb-b-rec');
+  const sbNs  = document.getElementById('sb-b-ns');
+  sbRec.textContent = inattivi;
+  sbRec.classList.toggle('hidden', inattivi === 0);
+  sbNs.textContent  = ns;
+  sbNs.classList.toggle('hidden', ns === 0);
+
+  // Bottom nav dots
+  const bnDotR = document.getElementById('bn-dot-rec');
+  const bnDotN = document.getElementById('bn-dot-ns');
+  if (bnDotR) bnDotR.style.display = inattivi > 0 ? 'block' : 'none';
+  if (bnDotN) bnDotN.style.display = ns > 0 ? 'block' : 'none';
+
+  // Hero card
+  const hero = document.getElementById('hero-rec');
+  if (inattivi > 0) {
+    hero.style.display = 'flex';
+    document.getElementById('hero-txt').textContent =
+      inattivi === 1 ? '1 cliente da ricontattare' : inattivi+' clienti da ricontattare';
+  } else {
+    hero.style.display = 'none';
+  }
+
+  // Dash list
+  const dl = document.getElementById('dash-list');
+  if (clienti.length === 0) {
+    dl.innerHTML = emptyHtml(scissorsIcon,'Nessun cliente ancora','Aggiungine uno con il pulsante +');
+  } else {
+    dl.innerHTML = clienti.slice(0,6).map(c => {
+      const d = diff(c.data);
+      return `<div class="row">
+        <div class="ava ${avaCls(d)}">${initials(c.nome)}</div>
+        <div class="row-body">
+          <div class="row-name">${c.nome}</div>
+          <div class="row-meta">${c.servizio} · ${fmt(c.data)}</div>
+        </div>
+        <span class="tag ${tagCls(d)}">${tagTxt(d)}</span>
+      </div>`;
+    }).join('');
+  }
+
+  // Dash no-show
+  const nsMap = buildNsMap();
+  const nsLista = Object.entries(nsMap).sort((a,b)=>b[1].count-a[1].count).slice(0,5);
+  const dn = document.getElementById('dash-ns');
+  if (nsLista.length === 0) {
+    dn.innerHTML = emptyHtml(thumbIcon,'Nessun no-show');
+  } else {
+    dn.innerHTML = nsLista.map(([nome,d]) => {
+      const cls = d.count >= 3 ? 'red' : 'amber';
+      const dots = Array.from({length:Math.min(d.count,6)},()=>`<div class="ns-dot"></div>`).join('');
+      return `<div class="row">
+        <div class="ava ${cls}">${initials(nome)}</div>
+        <div class="row-body">
+          <div class="row-name">${nome}</div>
+          <div class="row-meta">Ultimo: ${fmt(d.ultimo)}</div>
+          <div class="ns-dots">${dots}</div>
+        </div>
+        <span class="tag ${cls}">${d.count}×</span>
+      </div>`;
+    }).join('');
+  }
+}
+
+/* ─── RENDER RECUPERO ─── */
+function renderRecupero() {
+  const lista = getInattivi();
+  document.getElementById('b-rec').textContent    = lista.length+' clienti';
+  document.getElementById('banner-n').textContent = lista.length;
+  document.getElementById('banner-rec').style.display = lista.length > 0 ? 'flex' : 'none';
+
+  const el = document.getElementById('body-rec');
+  if (lista.length === 0) {
+    el.innerHTML = emptyHtml(checkIcon,'Tutti i clienti sono attivi!','Nessuno da recuperare al momento.');
+    return;
+  }
+  el.innerHTML = lista.map(c => {
+    const d = diff(c.data);
+    const cls = d >= 90 ? 'red' : 'amber';
+    return `<div class="row">
+      <div class="ava ${cls}">${initials(c.nome)}</div>
+      <div class="row-body">
+        <div class="row-name">${c.nome}</div>
+        <div class="row-meta">${c.servizio} · <span class="tag ${cls}" style="font-size:11px;padding:2px 7px">⏱ ${d}gg</span></div>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-wa" onclick="wa('${c.nome.replace(/'/g,"\\'")}','${c.tel}')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.089.534 4.05 1.474 5.762L.057 23.486l5.857-1.393A11.94 11.94 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.802 9.802 0 01-5.044-1.396l-.361-.214-3.737.979.994-3.633-.235-.374A9.798 9.798 0 012.182 12c0-5.414 4.404-9.818 9.818-9.818 5.414 0 9.818 4.404 9.818 9.818 0 5.414-4.404 9.818-9.818 9.818z"/></svg>
+          WhatsApp
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ─── RENDER NO-SHOW ─── */
+function renderNoShow() {
+  const mese  = noShowMese();
+  document.getElementById('b-ns').textContent = mese+' questo mese';
+
+  const lista = Object.entries(buildNsMap()).sort((a,b)=>b[1].count-a[1].count);
+  const el    = document.getElementById('body-ns');
+  if (lista.length === 0) {
+    el.innerHTML = emptyHtml(thumbIcon,'Nessun no-show registrato');
+    return;
+  }
+  el.innerHTML = lista.map(([nome,d]) => {
+    const cls  = d.count >= 3 ? 'red' : 'amber';
+    const dots = Array.from({length:Math.min(d.count,8)},()=>`<div class="ns-dot"></div>`).join('');
+    return `<div class="row">
+      <div class="ava ${cls}">${initials(nome)}</div>
+      <div class="row-body">
+        <div class="row-name">${nome}</div>
+        <div class="row-meta">Ultimo: ${fmt(d.ultimo)}</div>
+        <div class="ns-dots">${dots}</div>
+      </div>
+      <span class="tag ${cls}">${d.count}×</span>
+    </div>`;
+  }).join('');
+}
+
+/* ─── RENDER CLIENTI ─── */
+let filtroC = 'tutti';
+function filterC(f, el) {
+  filtroC = f;
+  document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderClienti();
+}
+
+function renderClienti() {
+  let lista = [...clienti];
+  if (filtroC==='attivi')   lista = lista.filter(c => diff(c.data) < 60);
+  if (filtroC==='inattivi') lista = lista.filter(c => diff(c.data) >= 60);
+  lista.sort((a,b) => new Date(b.data)-new Date(a.data));
+
+  const labels = {tutti:'Tutti i clienti', attivi:'Clienti attivi', inattivi:'Clienti inattivi'};
+  document.getElementById('tit-c').textContent = labels[filtroC];
+  document.getElementById('b-c').textContent   = lista.length+' clienti';
+
+  const el = document.getElementById('body-c');
+  if (lista.length === 0) {
+    el.innerHTML = emptyHtml(userIcon,'Nessun cliente qui');
+    return;
+  }
+  el.innerHTML = lista.map(c => {
+    const d = diff(c.data);
+    return `<div class="row">
+      <div class="ava ${avaCls(d)}">${initials(c.nome)}</div>
+      <div class="row-body">
+        <div class="row-name">${c.nome}</div>
+        <div class="row-meta">${c.servizio} · ${fmt(c.data)}</div>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-ns" onclick="registraNoShow(${c.id})" title="Registra no-show">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          No-show
+        </button>
+        <button class="btn btn-wa" onclick="wa('${c.nome.replace(/'/g,"\\'")}','${c.tel}')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.089.534 4.05 1.474 5.762L.057 23.486l5.857-1.393A11.94 11.94 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.802 9.802 0 01-5.044-1.396l-.361-.214-3.737.979.994-3.633-.235-.374A9.798 9.798 0 012.182 12c0-5.414 4.404-9.818 9.818-9.818 5.414 0 9.818 4.404 9.818 9.818 0 5.414-4.404 9.818-9.818 9.818z"/></svg>
+          WA
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ─── RENDER ALL ─── */
+function renderAll() {
+  renderDashboard();
+  renderRecupero();
+  renderNoShow();
+  renderClienti();
+}
+
+/* ─── DEMO DATA ─── */
+function loadDemo() {
+  if (clienti.length > 0) return;
+  const srv = ['Taglio capelli','Colorazione','Piega','Shatush / Balayage','Taglio + Piega'];
+  [
+    ['Maria Rossi',    '3391234567', 82],
+    ['Giulia Bianchi', '3472345678', 44],
+    ['Laura Esposito', '3523456789', 115],
+    ['Anna Ferrara',   '3614567890', 19],
+    ['Sofia Marino',   '3675678901', 76],
+    ['Chiara Romano',  '3456789012', 6],
+    ['Elena Conti',    '3347890123', 98],
+    ['Federica Luca',  '3281234567', 33],
+  ].forEach(([nome,tel,gg]) => {
+    const d = new Date(); d.setDate(d.getDate()-gg);
+    clienti.push({id:Date.now()+Math.random(), nome, tel,
+      data: d.toISOString().split('T')[0],
+      servizio: srv[Math.floor(Math.random()*srv.length)]
+    });
+  });
+  nsLog.push({nome:'Laura Esposito', data:oggi()});
+  nsLog.push({nome:'Laura Esposito', data:oggi()});
+  nsLog.push({nome:'Elena Conti',    data:oggi()});
+  nsLog.push({nome:'Elena Conti',    data:oggi()});
+  nsLog.push({nome:'Elena Conti',    data:oggi()});
+  save();
+}
+
+loadDemo();
+renderAll();
+</script>
+</body>
+</html>
